@@ -42,7 +42,7 @@ Scene settings and other document data are carried with the Adventure as stored 
 - **File references are relinked.** The imported Adventure points to the restored asset locations.
 - **Name conflicts are handled safely.** If two files would otherwise overwrite one another, a suffix is added only where needed.
 - **Older bundles remain supported.** ZIP bundles made with earlier versions that use generated asset names can still be imported.
-- 
+  
 ## Important notes
 
 - Keep a backup of your Foundry user data before importing or overwriting Adventures.
