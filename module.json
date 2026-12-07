@@ -1,0 +1,32 @@
+{
+    "id": "adventure-packager",
+    "title": "Adventure Packager",
+    "description": "Package and unpack Foundry adventures with their referenced assets included.",
+    "url": "https://github.com/dmarcuse/fvtt-adventure-bundler",
+    "readme": "https://github.com/dmarcuse/fvtt-adventure-bundler/blob/main/README.md",
+    "changelog": "https://github.com/dmarcuse/fvtt-adventure-bundler/blob/main/CHANGELOG.md",
+    "bugs": "https://github.com/dmarcuse/fvtt-adventure-bundler/issues",
+    "license": "https://github.com/dmarcuse/fvtt-adventure-bundler/blob/main/LICENSE.txt",
+    "version": "0.3.1",
+    "compatibility": {
+        "minimum": "12",
+        "verified": "14.371"
+    },
+    "authors": [
+        {
+            "name": "Dana Marcuse",
+            "url": "https://github.com/dmarcuse"
+        }
+    ],
+    "esmodules": [
+        "js/main.js"
+    ],
+    "styles": [],
+    "languages": [
+        {
+            "lang": "en",
+            "name": "English",
+            "path": "lang/en.json"
+        }
+    ]
+}
