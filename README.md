@@ -35,10 +35,6 @@ Importing a ZIP bundle restores the Adventure entry to an Adventure Compendium; 
 
 Scene settings and other document data are carried with the Adventure as stored in the source compendium. This includes lighting and other scene properties that are actually present in the source Adventure. Any missing source data, unavailable files, or dependencies on modules and game systems cannot be recreated automatically.
 
-## Asset filenames with spaces or special characters
-
-Asset filenames are restored as real filenames, including spaces and supported non-ASCII characters. For example, a track named `319 Keeper of Time.mp3` is restored with spaces rather than being saved literally as `319%20Keeper%20of%20Time.mp3`. Existing bundles that contain URL-escaped ZIP entry names remain importable.
-
 ## What is improved compared with the earlier Adventure Bundler
 
 - **Original filenames are kept.** Assets are no longer renamed to generic names such as `asset_0` or `asset_1` during export.
@@ -46,8 +42,7 @@ Asset filenames are restored as real filenames, including spaces and supported n
 - **File references are relinked.** The imported Adventure points to the restored asset locations.
 - **Name conflicts are handled safely.** If two files would otherwise overwrite one another, a suffix is added only where needed.
 - **Older bundles remain supported.** ZIP bundles made with earlier versions that use generated asset names can still be imported.
-- **Foundry V14 support is declared.** The current package metadata identifies Foundry V14 build 14.371 as the verified target.
-
+- 
 ## Important notes
 
 - Keep a backup of your Foundry user data before importing or overwriting Adventures.
