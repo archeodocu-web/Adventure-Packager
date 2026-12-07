@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+- Decode URL-escaped filenames such as `%20` into their real filenames when exporting and importing assets.
+- Keep compatibility with older ZIP bundles that stored percent-encoded names literally.
+- Re-link Adventure file references to the decoded destination paths so audio files and other assets load correctly.
+- Use Foundry's namespaced FilePicker implementation on newer Foundry versions to avoid the deprecated global API.
+
 ## 0.3.1
 - Updated the Foundry compatibility declaration to support Foundry V12 and declare verification through Foundry V14 build 14.371.
 - Kept the original asset filename and nested-folder preservation behavior from 0.3.0.

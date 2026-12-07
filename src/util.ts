@@ -90,8 +90,15 @@ export function visitFieldsRecursive<T = unknown>(
     }
 }
 
+/** Resolve the FilePicker implementation without using the deprecated global in Foundry V13+. */
+export function getFilePicker(): any {
+    const modernImplementation = (foundry as any).applications?.apps?.FilePicker?.implementation;
+    return modernImplementation ?? FilePicker;
+}
+
 export async function createDirs(source: string, fullDir: string, alreadyCreated?: Set<string>): Promise<Set<string>> {
     const existingDirs = new Set(alreadyCreated ?? []);
+    const filePicker = getFilePicker();
     const dirs = simplifyPath(fullDir, false)
         .split("/")
         .filter(segment => segment !== "")
@@ -106,7 +113,7 @@ export async function createDirs(source: string, fullDir: string, alreadyCreated
         existingDirs.add(dir);
         console.log("Creating directory", dir);
         try {
-            await FilePicker.createDirectory(source, dir);
+            await filePicker.createDirectory(source, dir);
         } catch (e) {
             // Intentionally ignored
         }

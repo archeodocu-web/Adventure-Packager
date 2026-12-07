@@ -7,7 +7,7 @@
     "changelog": "https://github.com/dmarcuse/fvtt-adventure-bundler/blob/main/CHANGELOG.md",
     "bugs": "https://github.com/dmarcuse/fvtt-adventure-bundler/issues",
     "license": "https://github.com/dmarcuse/fvtt-adventure-bundler/blob/main/LICENSE.txt",
-    "version": "0.3.1",
+    "version": "0.3.2",
     "compatibility": {
         "minimum": "12",
         "verified": "14.371"

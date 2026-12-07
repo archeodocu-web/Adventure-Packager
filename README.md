@@ -1,33 +1,56 @@
-# Adventure Packager (Foundry VTT)
+# Adventure Packager
 
-A compatibility-maintenance build of Adventure Bundler, packaged under the Foundry module ID `adventure-packager`. It imports and exports Foundry adventures with referenced assets included.
+**Adventure Packager** lets you export a Foundry VTT Adventure as a ZIP file and bring that bundle into another Foundry installation or world. The bundle contains the Adventure data together with the local files referenced by it, so the Adventure and its assets can be moved as one package.
 
-## Changes in 0.3.1
+## What you can do
 
-- The module manifest declares compatibility from Foundry V12 and marks Foundry V14 build 14.371 as the verified target. No maximum version is set.
-- The runtime reports bundle version 0.3.1.
+- Export an Adventure from a Foundry Adventure Compendium into a ZIP file.
+- Include referenced user-data files in the bundle. These are included by default.
+- Optionally include assets stored in other modules through the module settings.
+- Import a ZIP bundle into a selected, unlocked Adventure Compendium.
+- Choose whether to overwrite an Adventure with the same ID, import it with a new ID, or cancel.
+- Set the destination folder used for imported assets in the module settings.
 
-## Changes in 0.3.0
+## Export an Adventure
 
-- Exported assets now keep their original filenames and relative folder structure.
-- Import recreates the folder hierarchy inside the configured per-adventure asset directory and updates the adventure's references to those restored paths.
-- Duplicate destination names receive a suffix only when needed; older 0.2.x ZIP bundles remain supported.
+1. Open the **Compendium Packs** tab in Foundry VTT.
+2. Open the Adventure Compendium containing the Adventure you want to package.
+3. Open the context menu for that Adventure and select **Bundle and export**.
+4. Adventure Packager creates a ZIP file and downloads it to your computer.
 
-## Previous changes in 0.2.9
+The ZIP contains the Adventure data and the referenced files selected by your asset settings. User-data files are included by default. Assets stored in add-on modules can be included by enabling the corresponding option in the module settings. Files from Foundry Core, the game system, and external URLs are not bundled by default.
 
-- Renamed the Foundry module ID to `adventure-packager` and the displayed title to **Adventure Packager**.
-- Kept the 0.2.8 fix for the export-menu click failure (`Cannot access 'n' before initialization`).
-- Retains the V14+ context-menu API (`label`, `onClick`) and the updated progress notifications from 0.2.7.
+## Import a bundle
 
-## Important: module ID change
+1. Open the **Adventure Compendium** where the Adventure should be stored. Make sure the Compendium is unlocked and can be edited.
+2. Select **Import bundle** in the Compendium header.
+3. Choose the Adventure Packager ZIP file.
+4. If an Adventure with the same ID already exists, choose **Overwrite**, **Use new ID**, or **Cancel**.
 
-Foundry treats `adventure-packager` as a new module, separate from the previous `adventure-bundler` ID. Existing settings stored under `adventure-bundler` are not automatically migrated. Remove or disable the old module folder before enabling this one, and enable **Adventure Packager** in each world. Keep a backup of the old module folder and your world data.
+The Adventure entry is added to the selected Adventure Compendium. Its bundled files are uploaded to the configured asset folder (the default is `imported-adventures/assets`). Original asset filenames and their relative subfolder structure are retained. The Adventure's file references are updated to point to the imported files.
 
-## Installation
+## Put the Adventure into a world
 
-1. Back up your Foundry user data and the existing `modules/adventure-bundler` folder.
-2. Remove or move the old `modules/adventure-bundler` folder so Foundry does not load both versions.
-3. Install the `adventure-packager` folder from this ZIP into `Data/modules/`.
-4. Restart Foundry, then enable **Adventure Packager** in the world's module settings.
+Importing a ZIP bundle restores the Adventure entry to an Adventure Compendium; it does not by itself place all of the Adventure's contents into the active world. To do that, use Foundry's built-in **Import Adventure** action on the restored Adventure. Foundry then imports the Adventure's supported documents into the world, such as Scenes, Journals, Actors, Items, Roll Tables, and Playlists.
 
-The Foundry compatibility declaration is package metadata; it does not by itself prove runtime compatibility. The JavaScript bundle is syntax-checked. The asset export/import flow has been tested with mocked ZIP and Foundry APIs for original filenames, nested folders, duplicate-name handling, updated document references, and compatibility with older `asset_N` bundles. The context-menu export callback was previously tested with mocked Foundry V14 and legacy arguments. A full live Foundry session test has not been run. Foundry's separate V1 Application deprecation warning originates from its own `AdventureImporter` class, not from this module.
+Scene settings and other document data are carried with the Adventure as stored in the source compendium. This includes lighting and other scene properties that are actually present in the source Adventure. Any missing source data, unavailable files, or dependencies on modules and game systems cannot be recreated automatically.
+
+## Asset filenames with spaces or special characters
+
+Asset filenames are restored as real filenames, including spaces and supported non-ASCII characters. For example, a track named `319 Keeper of Time.mp3` is restored with spaces rather than being saved literally as `319%20Keeper%20of%20Time.mp3`. Existing bundles that contain URL-escaped ZIP entry names remain importable.
+
+## What is improved compared with the earlier Adventure Bundler
+
+- **Original filenames are kept.** Assets are no longer renamed to generic names such as `asset_0` or `asset_1` during export.
+- **Folder structure is preserved.** Relative subfolders are kept in the ZIP and recreated when the bundle is imported.
+- **File references are relinked.** The imported Adventure points to the restored asset locations.
+- **Name conflicts are handled safely.** If two files would otherwise overwrite one another, a suffix is added only where needed.
+- **Older bundles remain supported.** ZIP bundles made with earlier versions that use generated asset names can still be imported.
+- **Foundry V14 support is declared.** The current package metadata identifies Foundry V14 build 14.371 as the verified target.
+
+## Important notes
+
+- Keep a backup of your Foundry user data before importing or overwriting Adventures.
+- The destination Adventure Compendium must be unlocked and writable.
+- Assets from add-on modules may require those same modules to be installed in the destination world. Check the relevant permissions and licenses before sharing third-party assets.
+- An Adventure can only restore the scene settings and documents that were included in its source data. Check the imported Adventure in Foundry before relying on it in a session.

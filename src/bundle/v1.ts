@@ -1,5 +1,5 @@
 import { AssetReferences } from "../assets";
-import { joinPaths, createDirs, checkVersions } from "../util";
+import { joinPaths, createDirs, checkVersions, getFilePicker } from "../util";
 import { confirmOverwrite, downloadBundle } from "./common";
 import { IMPORT_ASSET_DIR } from "../settings";
 import JSZip from "jszip";
@@ -8,6 +8,27 @@ import { set, mapKeys } from "lodash-es";
 import fetchWithTimeout = foundry.utils.fetchWithTimeout;
 import { updateBundleProgress } from "../progress";
 
+
+/** Decode URL-escaped characters in one path segment without allowing an encoded slash. */
+function decodeAssetPathSegment(segment: string): string {
+    let decoded = segment;
+    try {
+        decoded = decodeURIComponent(segment);
+    } catch {
+        // Keep malformed or literal percent sequences unchanged.
+    }
+    if (decoded === "." || decoded === ".." || decoded.includes("/") || decoded.includes("\\")) {
+        throw new Error(`Unsafe encoded asset path segment: ${segment}`);
+    }
+    return decoded;
+}
+
+function decodeBundleAssetPath(path: string): string {
+    return validateBundleAssetPath(path)
+        .split("/")
+        .map(decodeAssetPathSegment)
+        .join("/");
+}
 
 /** Convert a Foundry asset source into a safe, relative ZIP path while retaining
  * its original filename and directory structure. Query strings are not filenames.
@@ -22,13 +43,11 @@ function getBundleAssetPath(source: string): string {
     }
 
     const segments = path.split("/").filter(segment => segment !== "" && segment !== ".");
-    if (segments.some(segment => segment === "..")) {
-        throw new Error(`Unsafe asset path contains '..': ${source}`);
-    }
-    if (segments.length === 0) {
+    const decodedSegments = segments.map(decodeAssetPathSegment);
+    if (decodedSegments.length === 0) {
         throw new Error(`Could not determine a filename for asset '${source}'`);
     }
-    return segments.join("/");
+    return decodedSegments.join("/");
 }
 
 /** Add a suffix only when two distinct source paths would otherwise collide. */
@@ -163,15 +182,22 @@ export async function importBundleV1(
     const assetDir = joinPaths(IMPORT_ASSET_DIR.getValue(), bundleData.adventureData._id);
     await createDirs("data", assetDir);
     const bundledAssets = Object.entries(bundleData.bundledAssets);
+    const usedDestinationPaths = new Set<string>();
+    const filePicker = getFilePicker();
     for (let i = 0; i < bundledAssets.length; i++) {
         const [bundleName, references] = bundledAssets[i];
-        const relativePath = validateBundleAssetPath(bundleName);
+        const zipPath = validateBundleAssetPath(bundleName);
+        const decodedPath = decodeBundleAssetPath(zipPath);
+        const relativePath = makeUniqueAssetPath(decodedPath, usedDestinationPaths);
         updateBundleProgress({
             label: game.i18n.format("ADVENTUREBUNDLER.ImportProgressMessage", { asset: relativePath }),
             pct: Math.floor((i / bundledAssets.length) * 100)
         });
 
-        const assetData = await zipAssets.file(relativePath)?.async("blob");
+        // Older bundles may store URL-escaped names (for example %20) as literal ZIP entries.
+        // Read the exact archive entry first, then use the decoded path as a fallback.
+        const assetFile = zipAssets.file(zipPath) ?? zipAssets.file(decodedPath);
+        const assetData = await assetFile?.async("blob");
         if (assetData == null) {
             throw new Error(`asset missing from bundle: ${relativePath}`);
         }
@@ -185,7 +211,7 @@ export async function importBundleV1(
         }
         const assetPath = joinPaths(uploadDirectory, fileName);
         console.log(`Uploading asset: '${relativePath}' to '${assetPath}'`);
-        const result = await FilePicker.upload("data", uploadDirectory, new File([assetData], fileName), undefined, { notify: false });
+        const result = await filePicker.upload("data", uploadDirectory, new File([assetData], fileName), undefined, { notify: false });
         console.log(`Upload result for ${relativePath}`, result);
         for (const reference of references) {
             set(bundleData.adventureData, reference, assetPath);
